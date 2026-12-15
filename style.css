@@ -5,7 +5,6 @@ main{width:min(1090px,86%);margin:3vw auto;background:#f4f3ef;border-radius:22px
 main:after{content:'';position:absolute;inset:0;pointer-events:none;background:url(grain.png);mix-blend-mode:multiply;opacity:.13}
 header{padding:1.2% 2.6% 2.4%;position:relative}
 header svg{display:block;width:100%;overflow:visible;font:bold 186px Arial,sans-serif;letter-spacing:-5px;stroke:black;stroke-width:10}
-.blur{fill:#eb0800;stroke:#e80800;stroke-width:35;filter:blur(19px);font-size:208px;transform:scale(1.04,1.07);transform-origin:center}
 .editor{margin:0 2.7%;position:relative}
 .editor{display:grid;grid-template-columns:1.26fr 1fr;gap:4%}
 #stage{position:relative;background:#252525;aspect-ratio:1;align-self:start;overflow:hidden}
