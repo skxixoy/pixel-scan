@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel Scan — пиксельный фоторедактор</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<main>
+<header>
+<svg viewBox="0 0 1100 180" aria-label="Pixel Scan" role="img">
+<defs><g id="logo"><text x="0" y="157" textLength="405" lengthAdjust="spacingAndGlyphs">PIXEL</text><text x="694" y="157" textLength="404" lengthAdjust="spacingAndGlyphs">SCAN</text></g></defs>
+<text class="blur" x="-14" y="174" textLength="1128" lengthAdjust="spacingAndGlyphs">PIXEL SCAN</text>
+<use href="#logo"/>
+<g transform="translate(550 88) rotate(-12)" fill="none" stroke="#13120f" stroke-linejoin="round">
+<path stroke-width="5" d="M-65 -24 Q-29 -22 55 -32 L-41 50 Q-15 -25 6 -65 L35 55 Q-13 9 -65 -24Z"/>
+<path stroke-width="2.6" d="M-70 -28 L64 -30 L-45 54 L4 -60 L40 59 Z M-49 61 L8 -67 L33 46 L-63 -20 L55 -36"/>
+</g></svg>
+</header>
+<section class="editor" id="editor" tabindex="-1" aria-label="Фоторедактор">
+<div class="preview"><div id="stage">
+<canvas id="photo" aria-label="Предпросмотр фотографии"></canvas>
+<div class="corners"></div>
+<div class="actions">
+<button id="upload"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>Загрузить фото</button>
+<button id="compare" aria-label="Показать оригинал" aria-pressed="false" title="Сравнить с оригиналом"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
+</div>
+<input type="file" accept="image/*" hidden id="file">
+<span id="status" role="status">Подготовка фото…</span>
+</div><small id="credit">Исходный портрет создан с помощью ИИ</small></div>
+<div class="settings">
+<div class="row heading"><h1>Настройки</h1><button id="reset" title="Сбросить настройки"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Сбросить</button></div>
+<div class="block"><h2>Зона эффекта</h2>
+<div id="zones">
+<label><input type="checkbox" checked>Волосы</label>
+<label><input type="checkbox" checked>Глаза</label>
+<label><input type="checkbox">Одежда</label>
+<label><input type="checkbox">Фон</label>
+</div></div>
+<div class="block"><div class="row"><h2>Цвет</h2><button id="hex"></button></div>
+<div id="colors"><button aria-label="Свой цвет" id="custom"></button></div>
+<div id="picker" hidden>
+<canvas id="wheel" width="260" height="260" aria-label="Цветовой круг"></canvas>
+<div><label>Яркость<input id="value" type="range" min="0" max="100" value="100"></label>
+<label>HEX <input type="text" maxlength="7" id="code" spellcheck="false"></label></div>
+</div></div>
+<div class="sliders">
+<label><span class="row">Непрозрачность<output id="alphaOut"></output></span><input id="alpha" type="range" min="0" max="100" value="78"></label>
+<label><span class="row">Размер пикселя<output id="sizeOut"></output></span><input id="size" type="range" min="4" max="64" value="24"></label>
+</div>
+<button id="save" disabled><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6"/></svg>Скачать фото</button>
+</div></section>
+<section class="experiments" id="experiments" aria-labelledby="gallery-title">
+<div class="gallery-head">
+<h2 id="gallery-title">Эксперименты</h2>
+<p>Выбери фото, чтобы открыть его в редакторе и изменить эффект.</p>
+</div>
+<div class="prints">
+<button data-photo="eyes" aria-label="Открыть в редакторе — синие глаза"><img loading="lazy" src="experiments/eyes-scan.webp" alt="Портрет с синими пикселями на глазах"><span>Глаза</span></button>
+<button data-photo="hair" aria-label="Открыть в редакторе — красные волосы"><img loading="lazy" src="experiments/hair-scan.webp" alt="Развевающиеся волосы с красным эффектом"><span>Волосы</span></button>
+<button data-photo="wear" aria-label="Открыть в редакторе — зелёная одежда"><img loading="lazy" src="experiments/wear-scan.webp" alt="Модель в очках и кислотно-зелёной ветровке"><span>Одежда</span></button>
+<button data-photo="city" aria-label="Открыть в редакторе — розовый фон и глаза"><img loading="lazy" src="experiments/city-scan.webp" alt="Модель в кожаной куртке на розовом фоне города"><span>Фон + глаза</span></button>
+<svg viewBox="0 0 135 130" aria-hidden="true"><use href="#red-star"/></svg>
+</div>
+<p class="credits">Портреты созданы с помощью ИИ. Обработка — PIXEL SCAN.</p>
+</section>
+<section class="about" aria-labelledby="about-label">
+<div class="row byline"><span>PIXEL SCAN</span><h2 id="about-label">Обо мне</h2></div>
+<div class="intro">
+<h3>Привет,<br>я <em>Юля!</em>
+<svg class="scribble" viewBox="0 0 135 130" aria-hidden="true">
+<g id="red-star"><path d="M6 46 126 28 29 120 56 4 105 113 9 43 128 31 25 124 58 6 102 107 5 44" stroke-width="4"/>
+<path d="M14 47 124 26 31 117 54 9 108 116 4 40 115 33 23 127" stroke-width="2"/></g>
+</svg></h3>
+<p>Я дизайнер и студентка первого курса бакалавриата Центрального университета по направлению «Дизайн». Люблю экспериментировать с визуальным языком, искать неожиданные решения и пробовать новые инструменты.</p>
+</div>
+<div class="story">
+<div><h3>Как появился<br>Pixel Scan?</h3>
+<p>За первый семестр я успела создать множество проектов и познакомиться с разными направлениями дизайна. Один из моих экспериментов — Pixel Scan, проект по курсу <strong>«Нейросети»</strong>.</p></div>
+<div><h3>Немного<br>вайбкодинга</h3>
+<p>Для «Экспериментов» я сгенерировала портреты с помощью ИИ и обработала их в Pixel Scan. Я навайбкодила этот сайт, чтобы сложный визуальный эффект можно было применить к своей фотографии всего за пару кликов. Без долгих туториалов и сложных графических редакторов.</p>
+<p>Загружай фото, экспериментируй с цветом и размером пикселей, создавай что-то своё.</p></div>
+</div>
+<footer>
+<p><b>P.S.</b> Не бойся глитчей, здесь они задуманы.</p>
+<a href="https://t.me/lliaxzf" target="_blank" rel="noopener noreferrer" aria-label="Telegram @lliaxzf"><small>Telegram</small> @lliaxzf</a>
+</footer>
+</section>
+</main>
+<script type="module" src="app.js"></script>
+</body></html>
