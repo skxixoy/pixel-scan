@@ -1,3 +1,4 @@
+import {play} from './sound.js'
 const $=id=>document.getElementById(id)
 const zones=[...document.querySelectorAll('#zones input')]
 const palette=['#228CFF','#9B51FF','#FF54B6','#FF3025','#FF8524','#FFE02A','#89E637','#19D8C6','#151515']
@@ -7,13 +8,13 @@ let overlay,source,mask,color=palette[0],original=false,models,frame,job=0
 function surface(w,h){
  const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d',{willReadFrequently:true})
 }
+const controls=[...document.querySelectorAll('.sliders input')]
 function preview(){
  original=false;$('compare').setAttribute('aria-pressed','false')
- for(const id of ['size','alpha','value']){
-  const el=$(id);el.style.setProperty('--fill',100*(el.value-el.min)/(el.max-el.min)+'%')
+ for(const el of [...controls,$('value')]){
+  el.style.setProperty('--fill',100*(el.value-el.min)/(el.max-el.min)+'%')
+  if(el.id!=='value')$(el.id+'Out').textContent=el.value+(['size','offset'].includes(el.id)?' px':'%')
  }
- $('sizeOut').textContent=$('size').value+' px'
- $('alphaOut').textContent=$('alpha').value+'%'
  cancelAnimationFrame(frame);frame=requestAnimationFrame(render)
 }
 function render(){
@@ -24,12 +25,15 @@ function render(){
  const out=ctx.createImageData(w,h),p=out.data,d=source.data
  const rgb=color.slice(1).match(/../g).map(x=>parseInt(x,16))
  const a=$('alpha').value/100,s=+$('size').value
+ const grain=$('grain').value/100,density=$('density').value/100
+ const offset=Number($('offset').value)
  const active=zones.reduce((v,z,i)=>v|(z.checked?1<<i:0),0)
  // Classify each square once against the union of the selected regions.
  const mx=Int32Array.from({length:w},(_,x)=>Math.floor(x*mask.w/w))
  const my=Int32Array.from({length:h},(_,y)=>Math.floor(y*mask.h/h)*mask.w)
  function tiles(step,bits){
   if(!bits)return
+  const dx=bits===2?Math.round(offset*.25):offset
   for(let y0=0;y0<h;y0+=step)for(let x0=0;x0<w;x0+=step){
    const endX=Math.min(w,x0+step),endY=Math.min(h,y0+step)
    const area=(endX-x0)*(endY-y0)
@@ -50,20 +54,28 @@ function render(){
    if(blocked||!count)continue
    const seed=Math.sin(x0*12.9898+y0*78.233)*43758.5453
    const noise=seed-Math.floor(seed)
-   if(count<area*(.16+.52*noise))continue
+   if((noise*713.71)%1>=density||count<area*(.16+.52*noise))continue
    // The original light beneath a tile controls its negative, including interior highlights.
    const mean=sum/(area*255)
    const highlight=Math.max(0,Math.min(1,(mean-.52)/.31))
    const shade=highlight*highlight*(3-2*highlight)
    for(let y=y0;y<endY;y++){
-    const scan=y%5===0?.955:1
+    const row=my[y]
     for(let x=x0;x<endX;x++){
-     const t=(w*y+x)*4
+     const target=x+dx
+     if(target<0||target>=w)continue
+     const src=mask.data[row+mx[x]],dst=mask.data[row+mx[target]]
+     if(!(src&bits)&&!(src===8&&(bits&5)))continue
+     if(!(dst&bits)&&!(dst===8&&(bits&5)))continue
+     const t=(w*y+x)*4,u=(w*y+target)*4
      const l=(d[t]*.299+d[t+1]*.587+d[t+2]*.114)/255
-     const light=(1.44-1.1*Math.sqrt(l)+.045*noise)*scan*(1-.82*shade)
+     const light=(1.44-1.1*Math.sqrt(l)+.045*noise)*(1-.82*shade)
      const glow=(14+Math.max(0,.33-l)*100)*(1-shade)
-     for(let b=0;b<3;b++)p[t+b]=rgb[b]*light+glow
-     p[t+3]=255*a
+     let hash=Math.imul(u+17,0x45d9f3b)
+     hash=Math.imul(hash^(hash>>>16),0x45d9f3b)
+     const speckle=grain*(hash/2147483648)*110
+     for(let b=0;b<3;b++)p[u+b]=rgb[b]*light+glow+speckle
+     p[u+3]=255*a
     }
    }
   }
@@ -150,6 +162,7 @@ const presets={
 }
 const prints=[...document.querySelectorAll('[data-photo]')]
 for(const button of prints)button.onclick=()=>{
+ play('frame')
  const key=button.dataset.photo
  $('editor').focus({preventScroll:true})
  $('editor').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
@@ -185,20 +198,20 @@ async function load(url,isDemo=false,key=null){
  }catch(e){if(id===job)status.textContent='Не удалось обработать фото. Попробуйте другой снимок в JPG или PNG.';console.error(e)}
  finally{if(url.startsWith('blob:'))URL.revokeObjectURL(url);if(id===job)$('save').disabled=!source}
 }
-$('upload').onclick=()=>$('file').click()
-$('file').onchange=e=>{const f=e.target.files[0];if(f)load(URL.createObjectURL(f));e.target.value=''}
+$('upload').onclick=()=>{play('arm');$('file').click()}
+$('file').onchange=e=>{const f=e.target.files[0];if(f){play('shutter');load(URL.createObjectURL(f))};e.target.value=''}
 $('stage').ondragover=e=>e.preventDefault()
-$('stage').ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)load(URL.createObjectURL(f))}
-$('compare').onclick=()=>{original=!original;$('compare').setAttribute('aria-pressed',original);render()}
+$('stage').ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f){play('shutter');load(URL.createObjectURL(f))}}
+$('compare').onclick=()=>{play('compare');original=!original;$('compare').setAttribute('aria-pressed',original);render()}
 $('save').onclick=()=>{
- const prev=original;original=false;render()
+ play('arm');const prev=original;original=false;render()
  canvas.toBlob(blob=>{
   if(!blob)return
-  const link=document.createElement('a');link.download='pixel-scan.png';link.href=URL.createObjectURL(blob);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+  const link=document.createElement('a');link.download='pixel-scan.png';link.href=URL.createObjectURL(blob);link.click();play("save");setTimeout(()=>URL.revokeObjectURL(link.href),60000)
  })
  original=prev;if(prev)render()
 }
-for(const el of [...zones,$('alpha'),$('size')])el.oninput=preview
+for(const el of [...zones,...controls])el.oninput=()=>{if(el.type==='range')play('tick',(el.value-el.min)/(el.max-el.min));else play('zone',el.checked);preview()}
 const wheel=$('wheel'),wc=wheel.getContext('2d')
 let hue=0,sat=1
 function hsv(h,s,v){
@@ -228,10 +241,10 @@ function select(hex,sync=true){
  preview()
 }
 palette.forEach((c,i)=>{
- const b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label',names[i]);b.onclick=()=>select(c);$('custom').before(b)
+ const b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label',names[i]);b.onclick=()=>{play("color",i);select(c)};$('custom').before(b)
 })
-$('custom').onclick=$('hex').onclick=()=>{$('picker').hidden=!$('picker').hidden;drawWheel()}
-function change(){select('#'+hsv(hue,sat,$('value').value/100).map(v=>v.toString(16).padStart(2,'0')).join(''),false)}
+$('custom').onclick=$('hex').onclick=()=>{play('color',9);$('picker').hidden=!$('picker').hidden;drawWheel()}
+function change(){play('tick',hue/360);select('#'+hsv(hue,sat,$('value').value/100).map(v=>v.toString(16).padStart(2,'0')).join(''),false)}
 $('value').oninput=change
 wheel.onpointerdown=e=>{wheel.setPointerCapture(e.pointerId);wheel.onpointermove(e)}
 wheel.onpointermove=e=>{
@@ -239,7 +252,7 @@ wheel.onpointermove=e=>{
  const r=wheel.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2
  hue=180+Math.atan2(y,x)*180/Math.PI;sat=Math.min(1,Math.hypot(x,y)*260/r.width/125);change()
 }
-$('code').oninput=e=>{if(/^#?[a-f0-9]{6}$/i.test(e.target.value))select('#'+e.target.value.slice(-6))}
+$('code').oninput=e=>{if(/^#?[a-f0-9]{6}$/i.test(e.target.value)){play('color',9);select('#'+e.target.value.slice(-6))}}
 $('code').onblur=()=>$('code').value=color
-$('reset').onclick=()=>{zones.forEach((z,i)=>z.checked=i<2);$('alpha').value=78;$('size').value=24;$('picker').hidden=true;select(palette[0])}
+$('reset').onclick=()=>{play('reset');for(const el of controls)el.value=el.defaultValue;zones.forEach((z,i)=>z.checked=i<2);$('alpha').value=78;$('size').value=24;$('picker').hidden=true;select(palette[0])}
 select(color);load('portrait.jpg',true)

@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixel Scan — пиксельный фоторедактор</title>
-<link rel="stylesheet" href="style.css?v=portrait1">
+<link rel="stylesheet" href="style.css?v=sound1">
 <body>
 <main>
 <header>
@@ -28,7 +28,7 @@
 <span id="status" role="status">Подготовка фото…</span>
 </div><small id="credit">Исходный портрет создан с помощью ИИ</small></div>
 <div class="settings">
-<div class="row heading"><h1>Настройки</h1><button id="reset" title="Сбросить настройки"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Сбросить</button></div>
+<div class="row heading"><h1>Настройки</h1><button id="sound" aria-label="Звук" aria-pressed="true" title="Выключить звук"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="silent" d="m16 9 6 6m0-6-6 6"/></svg></button><button id="reset" title="Сбросить настройки"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Сбросить</button></div>
 <div class="block"><h2>Зона эффекта</h2>
 <div id="zones">
 <label><input type="checkbox" checked>Волосы</label>
@@ -46,6 +46,9 @@
 <div class="sliders">
 <label><span class="row">Непрозрачность<output id="alphaOut"></output></span><input id="alpha" type="range" min="0" max="100" value="78"></label>
 <label><span class="row">Размер пикселя<output id="sizeOut"></output></span><input id="size" type="range" min="4" max="64" value="24"></label>
+<label><span class="row">Плотность пикселей<output id="densityOut"></output></span><input id="density" type="range" min="0" max="100" value="100"></label>
+<label><span class="row">Смещение<output id="offsetOut"></output></span><input id="offset" type="range" min="-100" max="100" value="0"></label>
+<label><span class="row">Зернистость<output id="grainOut"></output></span><input id="grain" type="range" min="0" max="100" value="0"></label>
 </div>
 <button id="save" disabled><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6"/></svg>Скачать фото</button>
 </div></section>
@@ -87,5 +90,5 @@
 </footer>
 </section>
 </main>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=sound1"></script>
 </body></html>
